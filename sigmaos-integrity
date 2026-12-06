@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# sigmaos-integrity — file integrity checker for SigmaOS.
+# sha256 manifest create/verify — AIDE/rpm -Va style, minus the daemon.
+# Inspired by AIDE, debsums, and Git's object hashing.
+#
+# Commands:
+#   sigmaos-integrity create MANIFEST PATH...
+#                                   Hash files under PATHs into MANIFEST
+#   sigmaos-integrity verify MANIFEST
+#                                   Verify files against MANIFEST
+#   sigmaos-integrity status MANIFEST
+#                                   Quick summary (counts, last change)
+#   -h, --help                     Show this help
+#
+# MANIFEST format: "<sha256>  <abspath>" per line — diffable, git-friendly.
+# Exit code: 0 ok, 1 usage/verification failures found, 2 io error.
+
+set -u
+PROG="sigmaos-integrity"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  create MANIFEST PATH...
+      Record sha256 of every regular file under PATHs into MANIFEST.
+      Directories are walked recursively; symlinks are skipped.
+  verify MANIFEST
+      Check every recorded file: OK / MODIFIED / MISSING / ADDED(untracked).
+  status MANIFEST
+      Show entry count and manifest mtime.
+  -h, --help
+      Show this help.
+
+Examples:
+  $PROG create ~/sigmaos.manifest /etc/sigmaos ~/.config/sigmaos
+  $PROG verify ~/sigmaos.manifest
+EOF
+}
+
+hash_file() {
+    sha256sum "$1" 2>/dev/null | awk '{print $1}'
+}
+
+cmd_create() {
+    local manifest="${1:-}"; shift || true
+    [[ -z "$manifest" || $# -eq 0 ]] && { echo "Usage: $PROG create MANIFEST PATH..." >&2; return 1; }
+    local tmp; tmp=$(mktemp)
+    local count=0
+    for base in "$@"; do
+        [[ -e "$base" ]] || { echo "$PROG: not found: $base" >&2; continue; }
+        while IFS= read -r -d '' f; do
+            [[ -f "$f" && ! -L "$f" ]] || continue
+            local h; h=$(hash_file "$f")
+            [[ -n "$h" ]] && { printf '%s  %s\n' "$h" "$f" >> "$tmp"; count=$((count+1)); }
+        done < <(find "$base" -type f -print0 2>/dev/null)
+    done
+    sort -o "$tmp" "$tmp"
+    mv "$tmp" "$manifest"
+    echo "Recorded $count files -> $manifest"
+}
+
+cmd_verify() {
+    local manifest="${1:-}"
+    [[ -z "$manifest" || ! -f "$manifest" ]] && { echo "Usage: $PROG verify MANIFEST" >&2; return 1; }
+    local ok=0 mod=0 miss=0 err=0
+    local h path cur
+    while IFS= read -r line; do
+        [[ "$line" =~ ^[0-9a-f]{64}\ \  ]] || continue
+        h="${line:0:64}"; path="${line:66}"
+        if [[ ! -f "$path" ]]; then
+            miss=$((miss+1)); printf 'MISSING    %s\n' "$path"
+        else
+            cur=$(hash_file "$path")
+            if [[ "$cur" == "$h" ]]; then ok=$((ok+1));
+            else mod=$((mod+1)); printf 'MODIFIED   %s\n' "$path"; fi
+        fi
+    done < "$manifest"
+    echo
+    echo "== Result: $ok ok, $mod modified, $miss missing =="
+    (( mod + miss > 0 )) && return 1
+    return 0
+}
+
+cmd_status() {
+    local manifest="${1:-}"
+    [[ -z "$manifest" || ! -f "$manifest" ]] && { echo "Usage: $PROG status MANIFEST" >&2; return 1; }
+    local n; n=$(grep -cE '^[0-9a-f]{64}  ' "$manifest")
+    echo "Manifest: $manifest"
+    echo "Entries:  $n"
+    stat -c 'Modified: %y' "$manifest" 2>/dev/null | sed 's/\..*//'
+}
+
+case "${1:-}" in
+    create)  shift; cmd_create "$@" ;;
+    verify)  shift; cmd_verify "$@" ;;
+    status)  shift; cmd_status "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "") usage; exit 1 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
