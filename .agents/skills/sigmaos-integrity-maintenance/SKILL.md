@@ -1,6 +1,6 @@
 ---
 name: sigmaos-integrity-maintenance
-description: Maintain SigmaOS-integrity (sigmaos): File integrity checker — sha256 manifest create/verify/status (AIDE-lite).
+description: "Maintain SigmaOS-integrity (sigmaos): File integrity checker — sha256 manifest create/verify/status (AIDE-lite)."
 ---
 
 # SigmaOS-integrity Maintenance & Parity Skill
