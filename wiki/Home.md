@@ -4,7 +4,7 @@ File integrity checker — sha256 manifest create/verify/status (AIDE-lite).
 
 ## Overview
 
-`SigmaOS-integrity` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-integrity` — File integrity checker — sha256 manifest create/verify/status (AIDE-lite). It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
