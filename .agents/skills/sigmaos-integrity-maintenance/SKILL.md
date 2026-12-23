@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-integrity` code, tests, manifests, or
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "sigmaintegritymanager2", "sigmaintegrity" |
+| **Provides** | "integrity_verification" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
