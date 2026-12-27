@@ -2,8 +2,8 @@
 
 - **Description:** File integrity checker — sha256 manifest create/verify/status (AIDE-lite).
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-integrity`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-integrity`
 - **Tests:** `tests/` present
 - **Provides:** `integrity_verification`
 
@@ -29,10 +29,6 @@ bash -n clean; create/verify/status roundtrip verified
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-integrity --help
 ```
 
@@ -44,7 +40,8 @@ bash -n clean; create/verify/status roundtrip verified
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-integrity
+./sigmaos-integrity
 ```
 
 ## Agent notes
