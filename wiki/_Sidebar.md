@@ -1,6 +1,7 @@
 ## SigmaOS-integrity
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-integrity — Development Plan
 - [integrity_Wiki](integrity_Wiki.md) — SigmaOS-integrity Component Wiki
 
 ## Fleet
